@@ -1,0 +1,8 @@
+{
+  "name": "PrismConvert",
+  "description": "Universal File Converter, PDF Toolkit, and Audiobook Studio with smart format compatibility validation and client-side processing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
