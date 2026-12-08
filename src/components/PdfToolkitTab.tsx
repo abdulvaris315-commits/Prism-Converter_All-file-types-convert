@@ -6,8 +6,6 @@ import {
   Trash2,
   RotateCw,
   Minimize2,
-  Lock,
-  Unlock,
   Hash,
   Stamp,
   FileText,
@@ -67,8 +65,6 @@ const PDF_TOOLS: PdfToolDef[] = [
 
   // Optimize
   { id: 'compress', name: 'Compress PDF', category: 'Optimize', summary: 'Make large PDF files smaller to share easily', accept: '.pdf', icon: Minimize2 },
-  { id: 'protect', name: 'Add Password', category: 'Optimize', summary: 'Protect your PDF document with a password', accept: '.pdf', icon: Lock },
-  { id: 'unlock', name: 'Unlock PDF', category: 'Optimize', summary: 'Save an unlocked copy of your PDF file', accept: '.pdf', icon: Unlock },
   { id: 'page-numbers', name: 'Page Numbers', category: 'Optimize', summary: 'Add clean page numbers to top or bottom', accept: '.pdf', icon: Hash },
   { id: 'watermark', name: 'Add Watermark', category: 'Optimize', summary: 'Place a subtle text or logo stamp on pages', accept: '.pdf', icon: Stamp },
 

@@ -5,24 +5,26 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { PrecisionWorkspaceTab } from './components/PrecisionWorkspaceTab';
 import { UniversalConverterTab } from './components/UniversalConverterTab';
 import { PdfToolkitTab } from './components/PdfToolkitTab';
 import { AudiobookStudioTab } from './components/AudiobookStudioTab';
-import { FormatMatrixTab } from './components/FormatMatrixTab';
+import { PWAInstallButton, OfflineIndicator, usePWAInstall } from './components/PWAControls';
 
-type WorkspaceTab = 'converter' | 'pdf' | 'audiobook' | 'matrix';
+type WorkspaceTab = 'workspace' | 'files' | 'pdf' | 'audiobook';
 
 const NAV_ITEMS: { id: WorkspaceTab; label: string }[] = [
-  { id: 'converter', label: 'Convert Files' },
+  { id: 'workspace', label: 'Workspace' },
+  { id: 'files', label: 'Convert Files' },
   { id: 'pdf', label: 'PDF Tools' },
   { id: 'audiobook', label: 'Audiobook' },
-  { id: 'matrix', label: 'Supported Formats' },
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('converter');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('workspace');
   const [audiobookIncomingFile, setAudiobookIncomingFile] = useState<File | null>(null);
   const [openPickerSignal, setOpenPickerSignal] = useState(0);
+  const { isInstallable, isInstalled, isIOS } = usePWAInstall();
 
   const handleSendToAudiobook = (file: File) => {
     setAudiobookIncomingFile(file);
@@ -30,9 +32,11 @@ export default function App() {
   };
 
   const handleQuickAddFiles = () => {
-    setActiveTab('converter');
+    setActiveTab('files');
     setOpenPickerSignal((n) => n + 1);
   };
+
+  const showInstallInHeader = !isInstalled && (isInstallable || isIOS);
 
   return (
     <div className="min-h-screen relative overflow-x-clip bg-[#eef3fb] text-slate-900 flex flex-col">
@@ -54,11 +58,11 @@ export default function App() {
 
       {/* Top Navigation Bar (Strict 3-Zone Contract) */}
       <header className="sticky top-0 z-30 glass-nav">
-        <div className="max-w-[1260px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-Element Brand Title */}
           <button
             type="button"
-            onClick={() => setActiveTab('converter')}
+            onClick={() => setActiveTab('workspace')}
             className="text-lg font-bold tracking-tight text-slate-900 hover:text-blue-700 transition-colors whitespace-nowrap shrink-0"
             style={{ fontFamily: 'var(--font-display)' }}
           >
@@ -94,15 +98,19 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: 1 Primary Action */}
+          {/* Zone 3: 1 Primary Action (PWA Install when available, else Add Files) */}
           <div className="shrink-0">
-            <button
-              type="button"
-              onClick={handleQuickAddFiles}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition-all shadow-xs whitespace-nowrap shrink-0"
-            >
-              Add Files
-            </button>
+            {showInstallInHeader ? (
+              <PWAInstallButton />
+            ) : (
+              <button
+                type="button"
+                onClick={handleQuickAddFiles}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition-all shadow-xs whitespace-nowrap shrink-0"
+              >
+                Add Files
+              </button>
+            )}
           </div>
         </div>
 
@@ -130,7 +138,7 @@ export default function App() {
       </header>
 
       {/* Main Workspace Viewport */}
-      <main className="relative z-10 flex-1 w-full max-w-[1260px] mx-auto px-5 sm:px-8 py-8">
+      <main className="relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-5 sm:px-8 py-8">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
@@ -139,7 +147,8 @@ export default function App() {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
           >
-            {activeTab === 'converter' && (
+            {activeTab === 'workspace' && <PrecisionWorkspaceTab />}
+            {activeTab === 'files' && (
               <UniversalConverterTab
                 onSendToAudiobook={handleSendToAudiobook}
                 openPickerSignal={openPickerSignal}
@@ -154,16 +163,18 @@ export default function App() {
                 onConsumeIncomingFile={() => setAudiobookIncomingFile(null)}
               />
             )}
-            {activeTab === 'matrix' && <FormatMatrixTab />}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      {/* Quiet Light Footer */}
+      {/* Offline Status Toast */}
+      <OfflineIndicator />
+
+      {/* Quiet Footer */}
       <footer className="relative z-10 border-t border-slate-200/70 mt-10">
-        <div className="max-w-[1260px] mx-auto px-5 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <span>PrismConvert · Private browser-based file conversion, PDF tools, and audiobooks</span>
-          <span>Original file dates and document details stay intact when you save</span>
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+          <span>PrismConvert · Offline conversion workspace</span>
+          <span>Conversions, history, and favourites stay on your device</span>
         </div>
       </footer>
     </div>
